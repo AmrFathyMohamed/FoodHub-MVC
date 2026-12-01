@@ -1,4 +1,4 @@
-/* ستايل لوحة الإدارة — بيتحمّل من _AdminLayout بس */
+﻿/* ستايل لوحة الإدارة — بيتحمّل من _AdminLayout بس */
 body.admin {
     background: #f4f6f9;
     min-height: 100vh;
@@ -58,3 +58,7 @@ body.admin {
     border-radius: 4px 4px 0 0;
     min-height: 4px;
 }
+
+/* S4: زرار البراند (برتقالي) — بيستخدمه CRUD الـ Admin */
+.btn-brand { background: #ff5a1f; color: #fff; border: none; }
+.btn-brand:hover, .btn-brand:focus { background: #d9480f; color: #fff; }

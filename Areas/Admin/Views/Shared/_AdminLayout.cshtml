@@ -28,9 +28,10 @@
             </div>
             <nav class="nav flex-column p-2">
                 <a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">📊 Dashboard</a>
-                @* asp-area="" → نرجع للموقع الأساسي (صفحات الـ CRUD اللي عملناها في Session 3) *@
-                <a class="nav-link" asp-area="" asp-controller="Restaurants" asp-action="Index">🏪 Restaurants</a>
-                <a class="nav-link" asp-area="" asp-controller="Categories" asp-action="Index">🗂️ Categories</a>
+                @* S4: الـ CRUD كله اتنقل للـ Admin Area → asp-area="Admin" *@
+                <a class="nav-link @Active("Restaurants")" asp-area="Admin" asp-controller="Restaurants" asp-action="Index">🏪 Restaurants</a>
+                <a class="nav-link @Active("MenuItems")" asp-area="Admin" asp-controller="MenuItems" asp-action="Index">🍽️ Menu items</a>
+                <a class="nav-link @Active("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">🗂️ Categories</a>
                 <span class="nav-link disabled">🧾 Orders <small>(Session 6)</small></span>
                 <hr class="border-secondary" />
                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">← Back to site</a>

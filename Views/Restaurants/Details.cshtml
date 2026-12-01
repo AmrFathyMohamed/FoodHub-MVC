@@ -11,10 +11,7 @@
         <p class="lead">@Model.Category?.Icon @Model.Category?.Name · ⭐ @Model.AverageRating</p>
     </div>
     @* لينكات Edit / Delete (GET) — الـ Delete بيفتح صفحة تأكيد مش بيمسح على طول *@
-    <div>
-        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
-    </div>
+   
 </div>
 <p>@Model.Description</p>
 

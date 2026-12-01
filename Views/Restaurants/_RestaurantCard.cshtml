@@ -18,6 +18,6 @@
     </div>
     <div class="card-footer bg-white">
         @* asp-action من غير asp-controller → بياخد الـ Controller الحالي (Restaurants) *@
-        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">View menu</a>
+        <a asp-action="Details" asp-route-slug="@Model.Slug" class="btn btn-sm btn-outline-primary">View menu</a>
     </div>
 </div>
