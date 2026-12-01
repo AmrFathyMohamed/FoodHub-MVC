@@ -1,31 +1,34 @@
 ﻿@model List<Restaurant>
 @{
     ViewData["Title"] = "Restaurants";
-    var categories = (List<Category>)ViewBag.Categories;          // ViewBag = dynamic → لازم cast عشان IntelliSense و foreach
-    var current = ViewData["CurrentCategory"] as string;           // ViewData = object → as string (null لو مش موجود)
+    var categories = (List<Category>)ViewBag.Categories;
+    var current = ViewData["CurrentCategory"] as string;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="m-0">🍔 Restaurants (@Model.Count)</h1>
-    @* S4: إضافة مطعم اتنقلت للـ Admin Area (/admin/restaurants/create) *@
-</div>
+@section Breadcrumbs {
+    <li class="breadcrumb-item @(current is null ? "active" : "")"><a asp-action="Index" asp-route-category="">Restaurants</a></li>
+    @if (current is not null)
+    {
+        <li class="breadcrumb-item active" aria-current="page">@categories.FirstOrDefault(c => c.Slug == current)?.Name</li>
+    }
+}
 
-@* فورم GET: القيم بتروح في الـ Query String → ?category=pizza&q=corner
-   (GET مش POST → مفيش تعديل في الداتا، واللينك ينفع يتشير ويتعمله Bookmark) *@
+<h1 class="mb-3">🍔 Restaurants (@Model.Count)</h1>
+
 <form asp-action="Index" method="get" class="row g-2 mb-3">
-    @* نحافظ على الفلتر الحالي وإحنا بنبحث *@
     <input type="hidden" name="category" value="@current" />
     <div class="col-md-6">
         <input type="search" name="q" value="@ViewData["Search"]" class="form-control" placeholder="Search restaurants..." />
     </div>
-    <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+    <div class="col-auto"><button class="btn btn-brand">Search</button></div>
 </form>
 
-@* أزرار الفلتر (pills) — asp-route-category بيعمل ?category=slug لأنه مش جزء من الـ route pattern *@
 <div class="mb-4 d-flex flex-wrap gap-2">
-    <a asp-action="Index" class="btn btn-sm @(current is null ? "btn-dark" : "btn-outline-dark")">All</a>
+    @* asp-route-category="" → نمسح الـ category الحالية (وإلا الـ Routing يورّثها من الـ URL) *@
+    <a asp-action="Index" asp-route-category="" class="btn btn-sm @(current is null ? "btn-dark" : "btn-outline-dark")">All</a>
     @foreach (var c in categories)
     {
+        @* asp-route-category → /cuisine/pizza (الـ route "cuisine") *@
         <a asp-action="Index" asp-route-category="@c.Slug"
            class="btn btn-sm @(c.Slug == current ? "btn-dark" : "btn-outline-dark")">@c.Icon @c.Name</a>
     }
@@ -39,8 +42,8 @@
 <div class="row g-3">
     @foreach (var r in Model)
     {
-        <div class="col-md-6 col-lg-3">
-            @* Partial View: نفس الكارت بيتعاد استخدامه بدل ما نكرر الـ HTML *@
+        @* Grid: كارت 1 / 2 / 3 / 4 في الصف حسب الشاشة *@
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
             <partial name="_RestaurantCard" model="r" />
         </div>
     }
