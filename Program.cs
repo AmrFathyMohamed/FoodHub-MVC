@@ -5,6 +5,8 @@ using FoodHub.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using FoodHub.Services;
+using FoodHub.Helpers;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,10 @@ builder.Services.AddControllersWithViews(options =>
 
     // S3: Global Action Filter — بيشتغل على كل Action في المشروع
     options.Filters.Add<ActionTimingFilter>();
+
+    // S6: CSRF protection على كل POST/PUT/DELETE في المشروع تلقائياً
+    // (لو نسيت [ValidateAntiForgeryToken] على Action → محمي برضه)
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 
 // S4: URLs بحروف صغيرة → /admin/restaurants بدل /Admin/Restaurants (أحسن للـ SEO)
@@ -22,6 +28,25 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ===== S5: Caching =====
+builder.Services.AddMemoryCache();                         // Data Cache (IMemoryCache)
+builder.Services.AddOutputCache(options =>                 // Output Cache (صفحات HTML كاملة)
+{
+    options.AddPolicy("Restaurants", policy => policy
+        .Expire(TimeSpan.FromSeconds(60))
+        .SetVaryByQuery("q", "category")                   // نسخة مختلفة لكل بحث
+        .Tag(CacheKeys.RestaurantsTag));                   // عشان نقدر نمسحهم كلهم مرة واحدة
+});
+// Singleton: مش شايل state خاص بالـ request (والـ IOutputCacheStore و IMemoryCache نفسهم Singleton)
+builder.Services.AddSingleton<ICatalogCacheInvalidator, CatalogCacheInvalidator>();
+
+// ===== S5: Typed HttpClient لـ API خارجي =====
+builder.Services.AddHttpClient<ICurrencyService, CurrencyService>(client =>
+{
+    client.BaseAddress = new Uri("https://open.er-api.com/");
+    client.Timeout = TimeSpan.FromSeconds(3);              // الـ API الخارجي بطيء؟ منستناهوش للأبد
+});
 
 // ===== S6: Identity =====
 // AddDefaultIdentity = Identity + صفحات الـ UI الجاهزة (Login/Register...) + Token Providers
@@ -54,6 +79,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
     options.ExpireTimeSpan = TimeSpan.FromDays(3);
     options.SlidingExpiration = true;   // كل ما اليوزر يستخدم الموقع المدة تتجدد
+
+    // S6 Security: حماية الكوكي نفسها
+    options.Cookie.HttpOnly = true;                        // JavaScript ميقدرش يقراها (XSS)
+    options.Cookie.SameSite = SameSiteMode.Lax;            // متتبعتش مع POST جاي من موقع تاني (CSRF)
+    // HTTPS بس في الـ Production — وفي التطوير نسمح بـ http
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
 
     // طلبات AJAX/fetch: نرجّع 401 (مش عامل Login) أو 403 (مش مسموحله) بدل Redirect لصفحة HTML
     // عشان الـ JavaScript يفهم الرد ويتصرف
@@ -93,6 +126,18 @@ builder.Services.AddAuthorization(options =>
 // صفحات الـ Identity (Login/Register/...) عبارة عن Razor Pages → لازم نسجّلها
 builder.Services.AddRazorPages();
 
+// ===== S6: Session State (الكارت) =====
+builder.Services.AddDistributedMemoryCache();     // مكان تخزين الـ Session (Redis في الـ Production)
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = ".FoodHub.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromHours(2);   // الكارت يفضل ساعتين من غير استخدام
+});
+builder.Services.AddHttpContextAccessor();         // SessionCartService محتاج يوصل للـ Session
+builder.Services.AddScoped<ICartService, SessionCartService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -106,6 +151,9 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseSession();                          // S6: الكارت
+app.UseOutputCache();                      // S5: بعد Authentication → المستخدم المسجّل عمره ما ياخد صفحة متكيّشة
 
 app.MapStaticAssets();
 

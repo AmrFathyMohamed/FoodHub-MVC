@@ -1,12 +1,14 @@
 ﻿using System.Diagnostics;
 using FoodHub.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OutputCaching;
 
 namespace FoodHub.Controllers;
 
 public class HomeController : Controller
 {
     // GET /
+    [OutputCache(Duration = 300)]
     public IActionResult Index()
     {
         ViewData["Title"] = "Home";

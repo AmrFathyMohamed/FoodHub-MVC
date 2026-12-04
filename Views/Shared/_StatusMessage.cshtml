@@ -1,17 +1,20 @@
-@* TempData: بيعيش لـ request واحد بعد الـ Redirect (PRG) — وبعد ما يتقري بيتمسح (F5 → الرسالة تختفي)
-   افتراضياً بيتخزن في Cookie
-   الـ Partial ده في Views/Shared → أي View أو Layout يقدر يستخدمه بالاسم بس *@
-@if (TempData["Success"] is string success)
+@* TempData: بيعيش لـ request واحد بعد الـ Redirect (PRG) — وبعد ما يتقري بيتمسح
+   S5: بنقرا TempData بس لو الكوكي بتاعته موجودة:
+   أي قراية لـ TempData بتضيف Set-Cookie للرد → Output Cache يرفض يخزّن الصفحة *@
+@if (Context.Request.Cookies.ContainsKey(".AspNetCore.Mvc.CookieTempDataProvider"))
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        ✅ @success
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-}
-@if (TempData["Error"] is string error)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        ⚠️ @error
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            ✅ @success
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            ⚠️ @error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
 }

@@ -13,6 +13,7 @@ public static class DbSeeder
         var roleManager = sp.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = sp.GetRequiredService<UserManager<AppUser>>();
         var config = sp.GetRequiredService<IConfiguration>();
+        var db = sp.GetRequiredService<AppDbContext>();
 
         // (1) الـ Roles
         foreach (var role in AppRoles.All)
@@ -23,7 +24,14 @@ public static class DbSeeder
 
         // (2) حسابات تجريبية من appsettings.Development.json بس — مفيش باسوردات في الكود
         await EnsureUserAsync(userManager, config["Seed:AdminEmail"], config["Seed:AdminPassword"], "FoodHub Admin", AppRoles.Admin);
-        await EnsureUserAsync(userManager, config["Seed:OwnerEmail"], config["Seed:OwnerPassword"], "Koshary Owner", AppRoles.Owner);
+        var owner = await EnsureUserAsync(userManager, config["Seed:OwnerEmail"], config["Seed:OwnerPassword"], "Koshary Owner", AppRoles.Owner);
+
+        // (3) صاحب مطعم الكشري (Id = 1) — هنستخدمه في Phase 4 (لوحة الأوردرات)
+        if (owner is not null && await db.Restaurants.FindAsync(1) is { OwnerId: null } koshary)
+        {
+            koshary.OwnerId = owner.Id;
+            await db.SaveChangesAsync();
+        }
     }
 
     private static async Task<AppUser?> EnsureUserAsync(UserManager<AppUser> users, string? email, string? password,

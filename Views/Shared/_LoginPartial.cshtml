@@ -4,7 +4,13 @@
 @inject SignInManager<AppUser> SignInManager
 
 @* صفحات الـ Identity = Razor Pages في Area "Identity" → asp-area="Identity" + asp-page (مش asp-controller) *@
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-md-center">
+    @* S6: الكارت (Session) — متاح للكل حتى من غير Login · الرقم بيتحدّث بالـ JavaScript (site.js) *@
+    <li class="nav-item">
+        <a class="nav-link position-relative" asp-area="" asp-controller="Cart" asp-action="Index" fh-active>
+            🛒 Cart <span class="badge rounded-pill bg-danger d-none" id="cart-count"></span>
+        </a>
+    </li>
 @if (SignInManager.IsSignedIn(User))
 {
     @* الاسم من الـ Claim (بعد ما نعمل AppClaimsPrincipalFactory) — لحد كده بيظهر الإيميل *@
@@ -15,6 +21,8 @@
     {
         <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>⚙️ Admin</a></li>
     }
+    @* S6: أوردراتي *@
+    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index" fh-active>My orders</a></li>
     <li class="nav-item">
         <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">👤 @name</a>
     </li>

@@ -1,4 +1,4 @@
-﻿@model DashboardViewModel
+@model DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
 
@@ -18,8 +18,9 @@
     string StatusClass(string status) => status switch
     {
         "Pending" => "bg-warning text-dark",
+        "Accepted" => "bg-info text-dark",
         "Preparing" => "bg-info text-dark",
-        "On the way" => "bg-primary",
+        "OnTheWay" => "bg-primary",
         "Delivered" => "bg-success",
         _ => "bg-secondary"
     };
@@ -47,7 +48,7 @@
     @* ===== أوردرات آخر 7 أيام (bars بـ CSS بس — من غير مكتبة) ===== *@
     <div class="col-lg-5">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white fw-semibold">Orders — last 7 days <span class="badge text-bg-light">demo</span></div>
+            <div class="card-header bg-white fw-semibold">Orders — last 7 days</div>
             <div class="card-body">
                 <div class="week-bars d-flex align-items-end gap-2">
                     @foreach (var d in Model.Week)
@@ -75,7 +76,7 @@
     @* ===== آخر الأوردرات ===== *@
     <div class="col-lg-7">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white fw-semibold">Recent orders <span class="badge text-bg-light">demo</span></div>
+            <div class="card-header bg-white fw-semibold">Recent orders</div>
             @* table-responsive → الجدول يعمل scroll جوه الكارت في الموبايل بدل ما يكسر الصفحة *@
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">

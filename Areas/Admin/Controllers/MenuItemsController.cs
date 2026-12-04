@@ -1,3 +1,4 @@
+using FoodHub.Services;
 ﻿using FoodHub.Data;
 using FoodHub.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -10,16 +11,19 @@ namespace FoodHub.Areas.Admin.Controllers;
 //   Create → [Bind]               (Whitelist على الـ Entity نفسه)
 //   Edit   → TryUpdateModelAsync  (نحدّث Entity موجود بحقول محددة بس)
 [Area("Admin")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 // S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
 [Authorize(Roles = AppRoles.Admin)]
 
 public class MenuItemsController : Controller
 {
     private readonly AppDbContext _db;
+    private readonly ICatalogCacheInvalidator _cache;
 
-    public MenuItemsController(AppDbContext db)
+    public MenuItemsController(AppDbContext db, ICatalogCacheInvalidator cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     // GET /admin/menuitems?restaurantId=2
@@ -71,6 +75,7 @@ public class MenuItemsController : Controller
 
         _db.MenuItems.Add(item);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"'{item.Name}' added to {restaurant.Name}.";
         return RedirectToAction(nameof(Index), new { restaurantId = item.RestaurantId });
@@ -108,6 +113,7 @@ public class MenuItemsController : Controller
         }
 
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"'{item.Name}' updated.";
         return RedirectToAction(nameof(Index), new { restaurantId = item.RestaurantId });
@@ -130,6 +136,7 @@ public class MenuItemsController : Controller
 
         _db.MenuItems.Remove(item);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"'{item.Name}' deleted.";
         return RedirectToAction(nameof(Index), new { restaurantId = item.RestaurantId });

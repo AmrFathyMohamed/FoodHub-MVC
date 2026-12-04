@@ -1,3 +1,4 @@
+using FoodHub.Services;
 ﻿using FoodHub.Data;
 using FoodHub.Helpers;
 using FoodHub.Mappers;
@@ -13,16 +14,19 @@ namespace FoodHub.Areas.Admin.Controllers;
 // S4: نفس CRUD بتاع Session 3 — اتنقل للـ Admin Area
 // نفس اسم الـ Controller العام بس namespace + [Area] مختلفين → مفيش تعارض
 [Area("Admin")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 // S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
 [Authorize(Roles = AppRoles.Admin)]
 
 public class RestaurantsController : Controller
 {
     private readonly AppDbContext _db;
+    private readonly ICatalogCacheInvalidator _cache;
 
-    public RestaurantsController(AppDbContext db)
+    public RestaurantsController(AppDbContext db, ICatalogCacheInvalidator cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     // GET /admin/restaurants
@@ -62,6 +66,7 @@ public class RestaurantsController : Controller
         vm.ApplyTo(restaurant);
         _db.Restaurants.Add(restaurant);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"Restaurant '{restaurant.Name}' was created → /r/{restaurant.Slug}";
         return RedirectToAction(nameof(Index));
@@ -100,6 +105,7 @@ public class RestaurantsController : Controller
 
         vm.ApplyTo(restaurant);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = "Changes saved.";
         return RedirectToAction(nameof(Index));
@@ -127,6 +133,7 @@ public class RestaurantsController : Controller
 
         _db.Restaurants.Remove(restaurant);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"'{restaurant.Name}' was deleted.";
         return RedirectToAction(nameof(Index));

@@ -1,7 +1,10 @@
-﻿@model Restaurant
+@model Restaurant
 @{
     ViewData["Title"] = Model.Name;
-    ViewData["Description"] = Model.Description;   // SEO: <meta name="description"> في الـ Layout
+    ViewData["Description"] = Model.Description;
+    ViewData["CanOrder"] = Model.IsOpen;      // S6: الـ Partial بتاع المنيو بيقراها
+    var usdRate = ViewData["UsdRate"] as decimal?;
+    var reviewPage = (ReviewPageViewModel)ViewBag.ReviewPage;
 }
 
 @section Breadcrumbs {
@@ -30,21 +33,65 @@
     <dd class="col-sm-9">@Html.DisplayFor(m => m.Phone)</dd>
 </dl>
 
-<h3 class="mt-4">Menu</h3>
+<h3 class="mt-4">Menu @(Model.IsOpen ? "" : "— closed now")</h3>
+@* S6: hidden input فيه الـ Anti-forgery token → الـ JS (Add to cart) بيبعته في Header *@
+@Html.AntiForgeryToken()
 <div class="table-responsive">
     <table class="table align-middle bg-white">
-        <thead><tr><th>Item</th><th>Description</th><th class="text-end">Price</th></tr></thead>
+        <thead><tr><th>Item</th><th>Description</th><th class="text-end">Price</th><th></th></tr></thead>
         <tbody>
             @foreach (var item in Model.MenuItems)
             {
-                <partial name="_MenuItemRow" model="item" />
+                <partial name="_MenuItemRow" model="item" view-data="ViewData" />
             }
         </tbody>
     </table>
 </div>
-
-<h3 class="mt-4">Reviews (@Model.Reviews.Count)</h3>
-@foreach (var rv in Model.Reviews)
+@if (usdRate is null)
 {
-    <partial name="_ReviewItem" model="rv" />
+    <p class="small text-muted">USD prices are unavailable right now.</p>
+}
+
+<div class="row mt-4 g-4">
+    <div class="col-lg-7">
+        <h3>Reviews (<span id="review-count">@Model.Reviews.Count</span>)</h3>
+        <div id="reviews">
+            <partial name="~/Views/Reviews/_ReviewPage.cshtml" model="reviewPage" />
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h3>Write a review</h3>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @* S6: مفيش حقل للاسم — الاسم جاي من الـ Claim *@
+            <form asp-controller="Reviews" asp-action="Create" method="post" id="review-form" class="bg-white p-3 rounded shadow-sm">
+                <input type="hidden" name="RestaurantId" value="@Model.Id" />
+                <div class="mb-2">
+                    <label class="form-label" for="Rating">Rating</label>
+                    <select class="form-select" id="Rating" name="Rating">
+                        @for (var i = 5; i >= 1; i--)
+                        {
+                            <option value="@i">@(new string('⭐', i))</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="Comment">Comment</label>
+                    <textarea class="form-control" id="Comment" name="Comment" rows="3" maxlength="500"></textarea>
+                </div>
+                <div class="text-danger small mb-2" id="review-errors"></div>
+                <button type="submit" class="btn btn-brand">Post review</button>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-light border">
+                <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Login</a> to write a review.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/details.js" asp-append-version="true"></script>
 }

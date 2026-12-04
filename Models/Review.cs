@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace FoodHub.Models
 {
@@ -13,10 +13,13 @@ namespace FoodHub.Models
         [DataType(DataType.MultilineText)]
         public string? Comment { get; set; }
 
-        // لحد Session 6 (Identity) الزبون بيكتب اسمه بنفسه
-        [Required, StringLength(60)]
-        [Display(Name = "Your name")]
+        // S6: الاسم بقى جاي من الـ Claim بتاع المستخدم (Snapshot) — مش من الفورم
+        [Required, StringLength(80)]
         public string CustomerName { get; set; } = string.Empty;
+
+        // nullable: التقييمات القديمة (Seed) ملهاش مستخدم
+        public string? UserId { get; set; }
+        public AppUser? User { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

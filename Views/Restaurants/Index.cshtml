@@ -1,4 +1,4 @@
-﻿@model List<Restaurant>
+@model List<Restaurant>
 @{
     ViewData["Title"] = "Restaurants";
     var categories = (List<Category>)ViewBag.Categories;
@@ -13,47 +13,43 @@
     }
 }
 
-<h1 class="mb-3">🍔 Restaurants (@Model.Count)</h1>
+<h1 class="mb-3">🍔 Restaurants</h1>
 
-<form asp-action="Index" method="get" class="row g-2 mb-3" 
-      id="search-form" data-search-url="@Url.Action("Search", "Restaurants",new {area = ""})">
+@* الفورم شغال من غير JavaScript (Progressive Enhancement) — الـ JS بس بيخلّيه live
+   data-search-url → الـ JS بياخد الـ URL من هنا بدل ما نكتبه hard-coded *@
+<form asp-action="Index" method="get" class="row g-2 mb-3" id="search-form"
+      data-search-url="@Url.Action("Search", "Restaurants", new { area = "" })">
     <input type="hidden" name="category" value="@current" />
     <div class="col-md-6">
-        <input type="search" name="q" value="@ViewData["Search"]" class="form-control" placeholder="Search restaurants..." />
+        <input type="search" name="q" value="@ViewData["Search"]" class="form-control" placeholder="Search restaurants..." autocomplete="off" />
     </div>
     <div class="col-auto"><button class="btn btn-brand">Search</button></div>
-    <div class="col-auto align-self-center"><span class="spinner-border spinner-border-sm text-secondary d-none"id="search-spinner" ></span></div>
+    <div class="col-auto align-self-center"><span class="spinner-border spinner-border-sm text-secondary d-none" id="search-spinner"></span></div>
 </form>
 
 <div class="mb-4 d-flex flex-wrap gap-2">
-    @* asp-route-category="" → نمسح الـ category الحالية (وإلا الـ Routing يورّثها من الـ URL) *@
     <a asp-action="Index" asp-route-category="" class="btn btn-sm @(current is null ? "btn-dark" : "btn-outline-dark")">All</a>
     @foreach (var c in categories)
     {
-        @* asp-route-category → /cuisine/pizza (الـ route "cuisine") *@
         <a asp-action="Index" asp-route-category="@c.Slug"
            class="btn btn-sm @(c.Slug == current ? "btn-dark" : "btn-outline-dark")">@c.Icon @c.Name</a>
     }
 </div>
+
 <div class="row g-3" id="restaurant-grid">
     <partial name="_RestaurantGrid" model="Model" />
 </div>
 
-<div class="model fade" id="quick-menu" tabindex="-1" aria-hidden="true">
+@* Modal للـ Quick menu — بيتملي من الـ Web API (JSON) *@
+<div class="modal fade" id="quick-menu" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="model-title">Menu</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="model">
-                </button>
-            </div>
-            <div class="modal-body">
-                <ul class="list-group" id="quick-menu-list">
-                </ul>
-            </div>
+            <div class="modal-header"><h5 class="modal-title">Menu</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body"><ul class="list-group" id="quick-menu-list"></ul></div>
         </div>
     </div>
 </div>
-@section Scripts{
-    <script src="~/js/restaurant.js" ></script>
+
+@section Scripts {
+    <script src="~/js/restaurants.js" asp-append-version="true"></script>
 }

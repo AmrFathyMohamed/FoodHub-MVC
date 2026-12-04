@@ -55,6 +55,10 @@ namespace FoodHub.Models
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
 
+        // S6: صاحب المطعم (AppUser بـ Role = Owner) — هيشوف أوردرات مطعمه في Phase 4
+        public string? OwnerId { get; set; }
+        public AppUser? Owner { get; set; }
+
         public List<MenuItem> MenuItems { get; set; } = [];
         public List<Review> Reviews { get; set; } = [];
 

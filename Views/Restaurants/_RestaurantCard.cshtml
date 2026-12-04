@@ -1,4 +1,4 @@
-﻿@model Restaurant
+@model Restaurant
 @* Partial View: كارت المطعم *@
 <div class="card h-100 shadow-sm">
     <div class="card-body">
@@ -20,8 +20,12 @@
             <span class="badge bg-secondary">Closed</span>
         }
     </div>
-    <div class="card-footer bg-white border-0">
-        @* asp-route-slug → الـ route "restaurant" بيتطابق → /r/pizza-corner 🪄 *@
+    <div class="card-footer bg-white border-0 d-flex gap-2">
         <a asp-area="" asp-controller="Restaurants" asp-action="Details" asp-route-slug="@Model.Slug" class="btn btn-sm btn-brand">View menu</a>
+        @* data-* → الـ JS بيقراهم بـ btn.dataset.id و btn.dataset.name *@
+        <button type="button" class="btn btn-sm btn-outline-secondary js-quick-menu"
+                data-id="@Model.Id" data-name="@Model.Name">
+            <i class="bi bi-lightning-charge"></i> Quick menu
+        </button>
     </div>
 </div>

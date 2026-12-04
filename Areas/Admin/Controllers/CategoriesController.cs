@@ -1,3 +1,4 @@
+using FoodHub.Services;
 ﻿using FoodHub.Data;
 using FoodHub.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -8,16 +9,19 @@ namespace FoodHub.Areas.Admin.Controllers;
 
 // أسايمنت S3/S4: CRUD الأنواع جوه الـ Admin
 [Area("Admin")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 // S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
 [Authorize(Roles = AppRoles.Admin)]
 
 public class CategoriesController : Controller
 {
     private readonly AppDbContext _db;
+    private readonly ICatalogCacheInvalidator _cache;
 
-    public CategoriesController(AppDbContext db)
+    public CategoriesController(AppDbContext db, ICatalogCacheInvalidator cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     // GET /admin/categories
@@ -49,6 +53,7 @@ public class CategoriesController : Controller
 
         _db.Categories.Add(category);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"Category '{category.Name}' was created.";
         return RedirectToAction(nameof(Index));
@@ -81,6 +86,7 @@ public class CategoriesController : Controller
         }
 
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = "Category saved.";
         return RedirectToAction(nameof(Index));
@@ -115,6 +121,7 @@ public class CategoriesController : Controller
 
         _db.Categories.Remove(category);
         await _db.SaveChangesAsync();
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
 
         TempData["Success"] = $"'{category.Name}' was deleted.";
         return RedirectToAction(nameof(Index));
