@@ -1,0 +1,17 @@
+@model FoodHub.Models.Restaurant
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<a asp-action="Index">← Back to restaurants</a>
+
+<h1 class="mt-3">@Model.Name</h1>
+<p class="lead">@Model.Cuisine · ⭐ @Model.Rating</p>
+
+<ul>
+    <li>Delivery fee: @Model.DeliveryFee.ToString("0.00") EGP</li>
+    <li>Delivery time: ~@Model.DeliveryMinutes minutes</li>
+    <li>Status: @(Model.IsOpen ? "Open now" : "Closed")</li>
+</ul>
+
+<p class="text-muted">The menu is coming in Session 2 (from the database) 😉</p>

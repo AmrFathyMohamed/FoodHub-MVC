@@ -1,0 +1,29 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1 class="mb-3">My orders</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No orders yet.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var o in Model)
+        {
+            <a asp-action="Details" asp-route-id="@o.Id" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-semibold">@o.OrderNumber · @o.Restaurant?.Name</div>
+                    <small class="text-muted">@o.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-secondary">@o.Status</span>
+                    <div class="fw-bold">@o.Total.ToString("0") EGP</div>
+                </div>
+            </a>
+        }
+    </div>
+}

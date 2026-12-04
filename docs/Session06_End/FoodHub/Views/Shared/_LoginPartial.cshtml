@@ -1,0 +1,38 @@
+@using FoodHub.Data
+@using System.Security.Claims
+@* User = ClaimsPrincipal اللي Identity بنّاه من الـ Cookie *@
+<ul class="navbar-nav align-items-md-center">
+    <li class="nav-item">
+        <a class="nav-link position-relative" asp-area="" asp-controller="Cart" asp-action="Index">
+            🛒 Cart <span class="badge rounded-pill bg-danger d-none" id="cart-count"></span>
+        </a>
+    </li>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>⚙️ Admin</a></li>
+        }
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                👤 @(User.FindFirstValue(AppClaims.FullName) ?? User.Identity.Name)
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" asp-area="" asp-controller="Orders" asp-action="Index">My orders</a></li>
+                <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword">Change password</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    @* Logout = POST + Anti-Forgery (مش لينك GET — وإلا أي موقع يقدر يعمل logout للمستخدم) *@
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="dropdown-item text-danger">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Login</a></li>
+        <li class="nav-item"><a class="btn btn-brand btn-sm ms-md-2" asp-area="" asp-controller="Account" asp-action="Register">Sign up</a></li>
+    }
+</ul>

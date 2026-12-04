@@ -1,0 +1,44 @@
+@model Restaurant
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<a asp-action="Index">← Back to restaurants</a>
+
+<h1 class="mt-3">@Model.Name</h1>
+<p class="lead">@Model.Category?.Icon @Model.Category?.Name · ⭐ @Model.AverageRating</p>
+<p>@Model.Description</p>
+
+@* DisplayNameFor بيقرا [Display(Name=...)] من الموديل *@
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DeliveryFee)</dt>
+    <dd class="col-sm-9">@Model.DeliveryFee.ToString("0.00")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MinOrder)</dt>
+    <dd class="col-sm-9">@Model.MinOrder.ToString("0.00")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Phone)</dt>
+    <dd class="col-sm-9">@Model.Phone</dd>
+</dl>
+
+<h3 class="mt-4">Menu</h3>
+<table class="table">
+    <thead><tr><th>Item</th><th>Description</th><th class="text-end">Price</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model.MenuItems)
+        {
+            <tr>
+                <td>@item.Name @(item.IsPopular ? "🔥" : "")</td>
+                <td class="text-muted">@item.Description</td>
+                <td class="text-end">@item.Price.ToString("0") EGP</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3 class="mt-4">Reviews (@Model.Reviews.Count)</h3>
+@foreach (var rv in Model.Reviews)
+{
+    <div class="border rounded p-2 mb-2">
+        <strong>@rv.CustomerName</strong> · @(new string('⭐', rv.Rating))
+        <div>@rv.Comment</div>
+    </div>
+}

@@ -1,0 +1,20 @@
+﻿@model List<Restaurant>
+@{
+    ViewData["Title"] = "Restaurants";
+    var categories = (List<Category>)ViewBag.Categories;
+    var current = ViewData["CurrentCategory"] as string;
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">No restaurants match your search.</div>
+}
+
+<div class="row g-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+            <partial name="_RestaurantCard" model="r" />
+        </div>
+    }
+</div>

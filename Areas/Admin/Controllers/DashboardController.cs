@@ -1,6 +1,7 @@
 ﻿using FoodHub.Areas.Admin.Data;
 using FoodHub.Areas.Admin.Models;
 using FoodHub.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,8 @@ namespace FoodHub.Areas.Admin.Controllers;
 // [Area("Admin")] → URL الصفحة: /Admin/Dashboard
 // والـ Views بتتدوّر في Areas/Admin/Views/Dashboard الأول
 [Area("Admin")]
+// S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
+[Authorize(Roles = AppRoles.Admin)]
 public class DashboardController : Controller
 {
     private readonly AppDbContext _db;

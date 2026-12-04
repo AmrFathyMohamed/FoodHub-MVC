@@ -1,5 +1,6 @@
 ﻿using FoodHub.Data;
 using FoodHub.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,9 @@ namespace FoodHub.Areas.Admin.Controllers;
 //   Create → [Bind]               (Whitelist على الـ Entity نفسه)
 //   Edit   → TryUpdateModelAsync  (نحدّث Entity موجود بحقول محددة بس)
 [Area("Admin")]
+// S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
+[Authorize(Roles = AppRoles.Admin)]
+
 public class MenuItemsController : Controller
 {
     private readonly AppDbContext _db;

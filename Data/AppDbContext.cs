@@ -1,9 +1,13 @@
 ﻿using FoodHub.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodHub.Data;
 
-public class AppDbContext : DbContext
+// S6 Identity: DbContext → IdentityDbContext<AppUser>
+// بيضيف 7 جداول: AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetUserLogins, AspNetUserTokens, AspNetRoleClaims
+// ⚠️ لازم base.OnModelCreating يتنادى في OnModelCreating — هو اللي بيعرّف مفاتيح الجداول دي
+public class AppDbContext : IdentityDbContext<AppUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 

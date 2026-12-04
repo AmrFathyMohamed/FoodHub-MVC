@@ -35,7 +35,12 @@
             <header class="topbar d-flex align-items-center gap-2 px-3 py-2 border-bottom bg-white">
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar">☰</button>
                 <span class="h5 m-0">@ViewData["Title"]</span>
-                <span class="ms-auto text-muted small">👤 Admin</span>
+                @* Identity: اسم المستخدم من الـ Claim + Logout (POST لصفحة الـ Identity) *@
+                <span class="ms-auto text-muted small d-none d-sm-inline">👤 @(User.FindFirst(FoodHub.Data.AppClaims.FullName)?.Value ?? User.Identity?.Name)</span>
+                <form asp-area="Identity" asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="ms-2 ms-sm-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                </form>
             </header>
 
             <main class="p-3 p-md-4">

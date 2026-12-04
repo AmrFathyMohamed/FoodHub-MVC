@@ -1,0 +1,31 @@
+@{
+    // Nested Layout: الـ Admin Layout نفسه جوه الـ Layout الرئيسي
+    Layout = "_Layout";
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a></li>
+    <li class="breadcrumb-item active">@ViewData["Title"]</li>
+}
+
+<div class="fh-admin">
+    <aside>
+        <nav class="nav flex-column gap-1 fh-admin-nav bg-white p-2 rounded shadow-sm">
+            @if (User.IsInRole(FoodHub.Data.AppRoles.Admin))
+            {
+                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>📊 Dashboard</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="Restaurants" asp-action="Index" fh-active>🏪 Restaurants</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="MenuItems" asp-action="Index" fh-active>🍽️ Menu items</a>
+            }
+            <a class="nav-link" asp-area="Admin" asp-controller="Orders" asp-action="Index" fh-active>🧑‍🍳 Live orders</a>
+        </nav>
+    </aside>
+    <section class="bg-white p-3 rounded shadow-sm">
+        @RenderBody()
+    </section>
+</div>
+
+@* الـ Section لازم "يتعدّى" للـ Layout الأب — وإلا السكربتات بتاعة الصفحة مش هتظهر *@
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

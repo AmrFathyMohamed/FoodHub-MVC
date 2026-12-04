@@ -1,4 +1,5 @@
 ﻿using FoodHub.Data;
+using FoodHub.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,7 @@ public class RestaurantsController : Controller
     {
         _db = db;
     }
-
+    
     // GET /restaurants           ← default route
     // GET /cuisine/pizza          ← route "cuisine" (category جاية من الـ URL)
     // GET /restaurants?q=koshary  ← q جاية من الـ Query String
@@ -58,4 +59,31 @@ public class RestaurantsController : Controller
 
         return View(restaurant);
     }
+
+
+    public async Task<IActionResult> Search(string? category, string? q)
+    {
+        return PartialView("_RestaurantGrid", await FilterAsync(category, q));
+    }
+    
+    private async Task<List<Restaurant>> FilterAsync (string? category, string? q)
+    {
+        var query = _db.Restaurants.AsNoTracking()
+            .Include(r => r.Category)
+            .Include(r => r.Reviews)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            query = query.Where(r => r.Category!.Slug == category);
+        }
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            query = query.Where(r => r.Name.Contains(q) || (r.Description != null && r.Description.Contains(q)));
+        }
+
+        return await query.OrderByDescending(r => r.IsOpen).ThenBy(r=>r.Name).ToListAsync();
+    }
+
 }

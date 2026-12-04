@@ -1,0 +1,48 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h1 class="h3 m-0">Order @Model.OrderNumber</h1>
+    <span class="badge fs-6 bg-primary" id="order-status" data-order-id="@Model.Id">@Model.Status</span>
+</div>
+<p class="text-muted">@Model.Restaurant?.Name · @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <table class="table bg-white">
+            <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr><td>@i.Name</td><td class="text-end">@i.Quantity</td><td class="text-end">@i.LineTotal.ToString("0")</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><td colspan="2" class="text-end">Subtotal</td><td class="text-end">@Model.Subtotal.ToString("0")</td></tr>
+                <tr><td colspan="2" class="text-end">Delivery</td><td class="text-end">@Model.DeliveryFee.ToString("0")</td></tr>
+                <tr class="fw-bold"><td colspan="2" class="text-end">Total</td><td class="text-end">@Model.Total.ToString("0") EGP</td></tr>
+            </tfoot>
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <div class="bg-white p-3 rounded shadow-sm">
+            <h2 class="h6">Deliver to</h2>
+            @* Razor بيعمل HTML-encode لأي @ تلقائياً → لو العنوان فيه <script> هيظهر كنص (XSS protection) *@
+            <p class="mb-1">@Model.CustomerName · @Model.Phone</p>
+            <p class="mb-1">@Model.DeliveryAddress</p>
+            @if (!string.IsNullOrEmpty(Model.Notes))
+            {
+                <p class="small text-muted">📝 @Model.Notes</p>
+            }
+        </div>
+        <button type="button" class="btn btn-outline-secondary mt-3" onclick="window.print()">🖨️ Print receipt</button>
+    </div>
+</div>
+
+@* Session 7: SignalR — الحالة بتتحدّث لوحدها لما المطعم يغيّرها *@
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/order-tracking.js" asp-append-version="true"></script>
+}

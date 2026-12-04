@@ -1,0 +1,6 @@
+@model Review
+<div class="border rounded p-2 mb-2">
+    <strong>@Model.CustomerName</strong> · @(new string('⭐', Model.Rating))
+    <small class="text-muted ms-2">@Model.CreatedAt.ToString("dd MMM yyyy")</small>
+    <div>@Model.Comment</div>
+</div>

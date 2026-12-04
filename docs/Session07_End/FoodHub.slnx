@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FoodHub/FoodHub.csproj" />
+  <Project Path="FoodHub.Tests/FoodHub.Tests.csproj" />
+</Solution>

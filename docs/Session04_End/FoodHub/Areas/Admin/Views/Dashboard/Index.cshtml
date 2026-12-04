@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var cards = new (string Label, object? Value, string Icon)[]
+    {
+        ("Restaurants", ViewData["Restaurants"], "🏪"),
+        ("Open now", ViewData["OpenNow"], "🟢"),
+        ("Menu items", ViewData["MenuItems"], "🍽️"),
+        ("Reviews", ViewData["Reviews"], "⭐")
+    };
+}
+
+<h1 class="h3 mb-3">Dashboard</h1>
+<div class="row g-3">
+    @foreach (var c in cards)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm text-center p-3">
+                <div class="fs-2">@c.Icon</div>
+                <div class="fs-3 fw-bold">@c.Value</div>
+                <div class="text-muted">@c.Label</div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,86 @@
+@model Restaurant
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Description"] = Model.Description;
+    var usdRate = ViewData["UsdRate"] as decimal?;
+    var reviewPage = (ReviewPageViewModel)ViewBag.ReviewPage;
+}
+
+@section Breadcrumbs {
+    <li class="breadcrumb-item"><a asp-action="Index">Restaurants</a></li>
+    <li class="breadcrumb-item"><a asp-action="Index" asp-route-category="@Model.Category?.Slug">@Model.Category?.Name</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+}
+
+<div class="d-flex align-items-center gap-3">
+    <span class="fh-avatar">@Model.Name[0]</span>
+    <div>
+        <h1 class="m-0">@Model.Name</h1>
+        <p class="lead m-0">@Model.Category?.Icon @Model.Category?.Name · ⭐ @Model.AverageRating</p>
+    </div>
+</div>
+<p class="mt-3">@Model.Description</p>
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DeliveryFee)</dt>
+    <dd class="col-sm-9">@Model.DeliveryFee.ToString("0.00")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MinOrder)</dt>
+    <dd class="col-sm-9">@Model.MinOrder.ToString("0.00")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Phone)</dt>
+    <dd class="col-sm-9">@Html.DisplayFor(m => m.Phone)</dd>
+</dl>
+
+<h3 class="mt-4">Menu</h3>
+<div class="table-responsive">
+    <table class="table align-middle bg-white">
+        <thead><tr><th>Item</th><th>Description</th><th class="text-end">Price</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.MenuItems)
+            {
+                <partial name="_MenuItemRow" model="item" view-data="ViewData" />
+            }
+        </tbody>
+    </table>
+</div>
+@if (usdRate is null)
+{
+    <p class="small text-muted">USD prices are unavailable right now.</p>
+}
+
+<div class="row mt-4 g-4">
+    <div class="col-lg-7">
+        <h3>Reviews (<span id="review-count">@Model.Reviews.Count</span>)</h3>
+        <div id="reviews">
+            <partial name="~/Views/Reviews/_ReviewPage.cshtml" model="reviewPage" />
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <h3>Write a review</h3>
+        <form asp-controller="Reviews" asp-action="Create" method="post" id="review-form" class="bg-white p-3 rounded shadow-sm">
+            <input type="hidden" name="RestaurantId" value="@Model.Id" />
+            <div class="mb-2">
+                <label class="form-label" for="CustomerName">Your name</label>
+                <input class="form-control" id="CustomerName" name="CustomerName" maxlength="60" required />
+            </div>
+            <div class="mb-2">
+                <label class="form-label" for="Rating">Rating</label>
+                <select class="form-select" id="Rating" name="Rating">
+                    @for (var i = 5; i >= 1; i--)
+                    {
+                        <option value="@i">@(new string('⭐', i))</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label" for="Comment">Comment</label>
+                <textarea class="form-control" id="Comment" name="Comment" rows="3" maxlength="500"></textarea>
+            </div>
+            <div class="text-danger small mb-2" id="review-errors"></div>
+            <button type="submit" class="btn btn-brand">Post review</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/details.js" asp-append-version="true"></script>
+}

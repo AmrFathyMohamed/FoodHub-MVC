@@ -1,0 +1,15 @@
+@model ReviewPageViewModel
+
+@foreach (var rv in Model.Reviews)
+{
+    <partial name="~/Views/Restaurants/_ReviewItem.cshtml" model="rv" />
+}
+
+@if (Model.NextPage is int next)
+{
+    @* الزرار ده نفسه هيتشال ويتحط مكانه الصفحة الجاية (outerHTML) *@
+    <button type="button" class="btn btn-outline-secondary btn-sm js-more-reviews"
+            data-url="@Url.Action("List", "Reviews", new { area = "", restaurantId = Model.RestaurantId, page = next })">
+        Load more reviews
+    </button>
+}

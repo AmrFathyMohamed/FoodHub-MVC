@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center py-5">
+    <div class="display-1">😓</div>
+    <h1 class="h3 text-danger">Sorry — something went wrong on our side.</h1>
+    <p class="text-muted">Our team has been notified. Please try again in a moment.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small">Reference: <code>@Model.RequestId</code></p>
+    }
+    @* ⚠️ مفيش Stack Trace هنا أبداً — دي معلومات للمهاجم *@
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-brand">Back home</a>
+</div>

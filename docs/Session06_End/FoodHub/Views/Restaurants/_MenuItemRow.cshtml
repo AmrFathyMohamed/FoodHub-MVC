@@ -1,0 +1,28 @@
+@model MenuItem
+@{
+    var usdRate = ViewData["UsdRate"] as decimal?;
+    var canOrder = ViewData["CanOrder"] as bool? ?? false;
+}
+<tr>
+    <td>
+        @Model.Name
+        @if (Model.IsPopular)
+        {
+            <span class="badge bg-warning text-dark">🔥 Popular</span>
+        }
+    </td>
+    <td class="text-muted">@Model.Description</td>
+    <td class="text-end text-nowrap">
+        @Model.Price.ToString("0") EGP
+        @if (usdRate is decimal rate)
+        {
+            <div class="small text-muted">≈ $@((Model.Price * rate).ToString("0.00"))</div>
+        }
+    </td>
+    <td class="text-end">
+        @if (canOrder)
+        {
+            <button type="button" class="btn btn-sm btn-brand js-add-to-cart" data-id="@Model.Id">+ Add</button>
+        }
+    </td>
+</tr>

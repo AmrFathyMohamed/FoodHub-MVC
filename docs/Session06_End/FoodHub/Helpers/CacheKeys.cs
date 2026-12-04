@@ -1,0 +1,8 @@
+namespace FoodHub.Helpers;
+
+public static class CacheKeys
+{
+    public const string CategoryMenu = "category-menu";        // IMemoryCache (Data Cache)
+    public const string RestaurantsTag = "restaurants";        // Output Cache tag
+    public const string UsdRate = "fx-egp-usd";                // IMemoryCache (سعر الدولار)
+}

@@ -1,5 +1,6 @@
 ﻿using FoodHub.Data;
 using FoodHub.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,9 @@ namespace FoodHub.Areas.Admin.Controllers;
 
 // أسايمنت S3/S4: CRUD الأنواع جوه الـ Admin
 [Area("Admin")]
+// S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
+[Authorize(Roles = AppRoles.Admin)]
+
 public class CategoriesController : Controller
 {
     private readonly AppDbContext _db;

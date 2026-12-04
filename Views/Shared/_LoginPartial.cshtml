@@ -1,0 +1,35 @@
+@using FoodHub.Data
+@using FoodHub.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+
+@* صفحات الـ Identity = Razor Pages في Area "Identity" → asp-area="Identity" + asp-page (مش asp-controller) *@
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    @* الاسم من الـ Claim (بعد ما نعمل AppClaimsPrincipalFactory) — لحد كده بيظهر الإيميل *@
+    var name = User.FindFirst(AppClaims.FullName)?.Value;
+    if (string.IsNullOrWhiteSpace(name)) { name = User.Identity?.Name; }
+
+    @if (User.IsInRole(AppRoles.Admin))
+    {
+        <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>⚙️ Admin</a></li>
+    }
+    <li class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">👤 @name</a>
+    </li>
+    <li class="nav-item">
+        @* Logout لازم POST (مش لينك GET) → محمي بالـ AntiForgery Token أوتوماتيك
+           returnUrl: Url.Page("/") بترجع null في مشروع MVC → نستخدم Url.Action *@
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+            <button type="submit" class="nav-link btn btn-link">Logout</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+    <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a></li>
+}
+</ul>

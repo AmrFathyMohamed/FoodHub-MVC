@@ -1,0 +1,52 @@
+@model Cart
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<h1 class="mb-3">🛒 Your cart</h1>
+
+@if (Model.IsEmpty)
+{
+    <div class="alert alert-info">Your cart is empty. <a asp-controller="Restaurants" asp-action="Index">Find something tasty</a>.</div>
+    return;
+}
+
+<p class="lead">From <a asp-controller="Restaurants" asp-action="Details" asp-route-slug="@Model.RestaurantSlug">@Model.RestaurantName</a></p>
+
+<div class="table-responsive">
+    <table class="table align-middle bg-white">
+        <thead><tr><th>Item</th><th class="text-end">Price</th><th style="width:170px">Qty</th><th class="text-end">Total</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td class="text-end">@item.UnitPrice.ToString("0")</td>
+                    <td>
+                        <form asp-action="Update" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="menuItemId" value="@item.MenuItemId" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="0" max="@Cart.MaxQuantity" class="form-control form-control-sm" />
+                            <button class="btn btn-sm btn-outline-secondary">↻</button>
+                        </form>
+                    </td>
+                    <td class="text-end fw-semibold">@item.LineTotal.ToString("0") EGP</td>
+                    <td class="text-end">
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="menuItemId" value="@item.MenuItemId" />
+                            <button class="btn btn-sm btn-outline-danger">✕</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="3" class="text-end">Subtotal</th><th class="text-end">@Model.Subtotal.ToString("0") EGP</th><th></th></tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex justify-content-between">
+    <form asp-action="Clear" method="post"><button class="btn btn-link text-danger">Clear cart</button></form>
+    @* Checkout عليها [Authorize] → لو مش عامل Login هيروح للـ Login ويرجع هنا تلقائياً (returnUrl) *@
+    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-brand btn-lg">Checkout →</a>
+</div>

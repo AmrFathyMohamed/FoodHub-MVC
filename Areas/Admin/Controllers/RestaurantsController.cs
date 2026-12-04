@@ -3,6 +3,7 @@ using FoodHub.Helpers;
 using FoodHub.Mappers;
 using FoodHub.Models;
 using FoodHub.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,9 @@ namespace FoodHub.Areas.Admin.Controllers;
 // S4: نفس CRUD بتاع Session 3 — اتنقل للـ Admin Area
 // نفس اسم الـ Controller العام بس namespace + [Area] مختلفين → مفيش تعارض
 [Area("Admin")]
+// S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
+[Authorize(Roles = AppRoles.Admin)]
+
 public class RestaurantsController : Controller
 {
     private readonly AppDbContext _db;
