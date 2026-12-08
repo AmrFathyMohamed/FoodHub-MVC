@@ -21,6 +21,11 @@
     {
         <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>⚙️ Admin</a></li>
     }
+    else if (User.IsInRole(AppRoles.Owner))
+    {
+        @* S7: صاحب المطعم → لوحة الأوردرات اللايف *@
+        <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Orders" asp-action="Index" fh-active>🧑‍🍳 Kitchen</a></li>
+    }
     @* S6: أوردراتي *@
     <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Orders" asp-action="Index" fh-active>My orders</a></li>
     <li class="nav-item">

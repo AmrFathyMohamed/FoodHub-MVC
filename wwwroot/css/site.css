@@ -1,4 +1,4 @@
-﻿/* ===== S4: FoodHub theme ===== */
+/* ===== S4: FoodHub theme ===== */
 :root {
     --fh-brand: #ff5a1f;
     --fh-brand-dark: #d9480f;
@@ -49,3 +49,7 @@ main { flex: 1; }
 @media print {                            /* الطباعة (فاتورة الأوردر — Phase 3) */
     .fh-navbar, .fh-footer, .btn, .sidebar, .topbar { display: none !important; }
 }
+
+/* ===== S7: نبضة لما حالة الأوردر تتغير لايف ===== */
+@keyframes fh-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.fh-pulse { animation: fh-pulse .5s ease-in-out 3; }

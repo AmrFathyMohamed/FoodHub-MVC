@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using FoodHub.Services;
 using FoodHub.Helpers;
+using FoodHub.Endpoints;
+using FoodHub.Hubs;
+using FoodHub.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -138,15 +141,27 @@ builder.Services.AddSession(options =>
 builder.Services.AddHttpContextAccessor();         // SessionCartService محتاج يوصل للـ Session
 builder.Services.AddScoped<ICartService, SessionCartService>();
 
+// ===== S7: SignalR (Real-time) =====
+builder.Services.AddSignalR();
+// Singleton: IHubContext نفسه Singleton ومفيش state خاص بالـ request
+builder.Services.AddSingleton<IOrderNotifier, SignalROrderNotifier>();
+
+// ===== S7: Health check (IIS / Docker / Azure بيسألوا عليه: السيرفر عايش؟) =====
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
+// S7: Development → Developer Exception Page (فيها Stack Trace) شغالة تلقائياً
+//     Production  → صفحة Error محترمة من غير أي تفاصيل + Log (HomeController.Error)
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/home/error");
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStatusCodePagesWithReExecute("/home/status/{0}");   // S7: 404 → صفحة لطيفة بنفس الـ Layout
+app.UseSecurityHeaders();                                  // S7: Custom Middleware (Security headers)
 app.UseRouting();
 
 app.UseAuthentication();
@@ -156,6 +171,11 @@ app.UseSession();                          // S6: الكارت
 app.UseOutputCache();                      // S5: بعد Authentication → المستخدم المسجّل عمره ما ياخد صفحة متكيّشة
 
 app.MapStaticAssets();
+
+// S7: Endpoints مش Controllers
+app.MapHub<OrderHub>("/hubs/orders");                      // SignalR Hub
+app.MapGet("/sitemap.xml", SitemapEndpoint.HandleAsync);   // "HTTP Handler" قديماً → Minimal endpoint
+app.MapHealthChecks("/health");
 
 // S4: الترتيب مهم — الأكثر تحديداً الأول، والـ default في الآخر
 

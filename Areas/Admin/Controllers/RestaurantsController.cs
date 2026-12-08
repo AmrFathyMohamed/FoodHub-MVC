@@ -1,8 +1,8 @@
-using FoodHub.Services;
-﻿using FoodHub.Data;
+using FoodHub.Data;
 using FoodHub.Helpers;
 using FoodHub.Mappers;
 using FoodHub.Models;
+using FoodHub.Services;
 using FoodHub.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,22 +11,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FoodHub.Areas.Admin.Controllers;
 
-// S4: نفس CRUD بتاع Session 3 — اتنقل للـ Admin Area
-// نفس اسم الـ Controller العام بس namespace + [Area] مختلفين → مفيش تعارض
 [Area("Admin")]
-[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 // S6: الـ Admin بس — زائر → صفحة Login · Customer/Owner → AccessDenied
 [Authorize(Roles = AppRoles.Admin)]
-
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]   // S5
 public class RestaurantsController : Controller
 {
     private readonly AppDbContext _db;
     private readonly ICatalogCacheInvalidator _cache;
+    private readonly ILogger<RestaurantsController> _logger;
 
-    public RestaurantsController(AppDbContext db, ICatalogCacheInvalidator cache)
+    public RestaurantsController(AppDbContext db, ICatalogCacheInvalidator cache, ILogger<RestaurantsController> logger)
     {
         _db = db;
         _cache = cache;
+        _logger = logger;
     }
 
     // GET /admin/restaurants
@@ -131,16 +130,27 @@ public class RestaurantsController : Controller
         if (restaurant is null)
             return NotFound();
 
-        _db.Restaurants.Remove(restaurant);
-        await _db.SaveChangesAsync();
-        await _cache.InvalidateAsync(HttpContext.RequestAborted);
+        try
+        {
+            _db.Restaurants.Remove(restaurant);
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex)
+        {
+            // S7: Orders → Restaurant = Restrict → SQL Server بيرفض المسح (FK)
+            // Exception متوقّع → نمسكه ونرجّع رسالة مفهومة بدل صفحة Error
+            // Structured logging: {RestaurantId} بيتخزن كـ field تقدر تدوّر بيه (مش $"...{id}")
+            _logger.LogWarning(ex, "Restaurant {RestaurantId} has orders and cannot be deleted", id);
+            TempData["Error"] = $"'{restaurant.Name}' has orders and can't be deleted. Mark it as closed instead.";
+            return RedirectToAction(nameof(Index));
+        }
 
+        await _cache.InvalidateAsync(HttpContext.RequestAborted);
         TempData["Success"] = $"'{restaurant.Name}' was deleted.";
         return RedirectToAction(nameof(Index));
     }
 
-    // slug فاضي → نولّده من الاسم ونضمن إنه unique (pizza-corner-2 ...)
-    // slug مكتوب بإيد الـ Admin → لو مستخدم نرجّع Validation error
+    // slug فاضي → نولّده من الاسم ونضمن إنه unique · slug مكتوب ومستخدم → Validation error
     private async Task ResolveSlugAsync(RestaurantFormViewModel vm)
     {
         if (string.IsNullOrWhiteSpace(vm.Slug))

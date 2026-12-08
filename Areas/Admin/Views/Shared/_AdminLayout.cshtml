@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using FoodHub.Data
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -21,10 +22,15 @@
             </div>
             <nav class="nav flex-column p-2">
                 @* fh-active = الـ Custom Tag Helper — بيقارن الـ Controller والـ Area بالصفحة الحالية *@
-                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>📊 Dashboard</a>
-                <a class="nav-link" asp-area="Admin" asp-controller="Restaurants" asp-action="Index" fh-active>🏪 Restaurants</a>
-                <a class="nav-link" asp-area="Admin" asp-controller="MenuItems" asp-action="Index" fh-active>🍽️ Menu items</a>
-                <a class="nav-link" asp-area="Admin" asp-controller="Categories" asp-action="Index" fh-active>🗂️ Categories</a>
+                @* S7: الـ Owner بيدخل الـ Area عشان Live orders بس → باقي اللينكات للـ Admin بس *@
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" fh-active>📊 Dashboard</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Restaurants" asp-action="Index" fh-active>🏪 Restaurants</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="MenuItems" asp-action="Index" fh-active>🍽️ Menu items</a>
+                    <a class="nav-link" asp-area="Admin" asp-controller="Categories" asp-action="Index" fh-active>🗂️ Categories</a>
+                }
+                <a class="nav-link" asp-area="Admin" asp-controller="Orders" asp-action="Index" fh-active>🧑‍🍳 Live orders</a>
                 <hr class="border-secondary" />
                 @* asp-area="" → نطلع للموقع العام *@
                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">← Back to site</a>
@@ -47,6 +53,13 @@
                 <partial name="_StatusMessage" />
                 @RenderBody()
             </main>
+        </div>
+    </div>
+
+    @* S7: Toast → FoodHub.toast() في site.js (kitchen.js بيستخدمه) *@
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="fh-toast" class="toast align-items-center text-bg-dark border-0" role="status" aria-live="polite">
+            <div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
         </div>
     </div>
 

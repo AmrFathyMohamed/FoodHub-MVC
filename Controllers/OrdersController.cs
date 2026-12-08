@@ -16,12 +16,14 @@ public class OrdersController : Controller
     private readonly AppDbContext _db;
     private readonly ICartService _cart;
     private readonly UserManager<AppUser> _userManager;
+    private readonly IOrderNotifier _notifier;   // S7: SignalR
 
-    public OrdersController(AppDbContext db, ICartService cart, UserManager<AppUser> userManager)
+    public OrdersController(AppDbContext db, ICartService cart, UserManager<AppUser> userManager, IOrderNotifier notifier)
     {
         _db = db;
         _cart = cart;
         _userManager = userManager;
+        _notifier = notifier;
     }
 
     // GET /orders  → أوردراتي
@@ -160,6 +162,8 @@ public class OrdersController : Controller
         }
 
         _cart.Clear();
+        // S7: نبلّغ مطبخ المطعم لايف إن فيه أوردر جديد
+        await _notifier.OrderPlacedAsync(order, restaurant.Name);
         TempData["Success"] = $"Order {order.OrderNumber} placed! 🎉";
         return RedirectToAction(nameof(Details), new { id = order.Id });
     }

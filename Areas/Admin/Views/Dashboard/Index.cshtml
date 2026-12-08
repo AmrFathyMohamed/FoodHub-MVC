@@ -12,7 +12,8 @@
     };
 
     // أكبر رقم في الأسبوع → عشان نحسب طول كل bar كنسبة مئوية منه
-    var maxOrders = Model.Week.Count == 0 ? 1 : Model.Week.Max(d => d.Orders);
+    // أسبوع كله 0 أوردرات → Max = 0 → قسمة على صفر → نخلي أقل قيمة 1
+    var maxOrders = Model.Week.Count == 0 ? 1 : Math.Max(1, Model.Week.Max(d => d.Orders));
 
     // لون الـ badge حسب حالة الأوردر — switch expression
     string StatusClass(string status) => status switch

@@ -1,5 +1,5 @@
 using FoodHub.Services;
-﻿using FoodHub.Data;
+using FoodHub.Data;
 using FoodHub.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
